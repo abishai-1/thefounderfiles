@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f5efe3;
+  --color-paper-2: #ece4d3;
+  --color-card: #fffdf8;
+  --color-ink: #1c1a16;
+  --color-ink-2: #45413a;
+  --color-muted: #776f60;
+  --color-line: #d9cfbb;
+  --color-stamp: #c8401a;
+  --color-stamp-2: #fbe3d9;
+  --color-ok: #2c7a4b;
+  --color-ok-2: #dcefe2;
+  --color-warn: #a8670b;
+  --color-warn-2: #fbefd6;
+  --color-night: #13120f;
+  --color-night-2: #1f1d19;
+  --color-night-3: #2c2a24;
+
+  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, monospace;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Subtle paper grain on the main site. */
+.paper {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(rgba(28, 26, 22, 0.035) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.night {
+  background: var(--color-night);
+  color: #f5efe3;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A rubber-stamp look for badges like FILLED / OPEN. */
+.stamp {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 0.05rem 0.4rem;
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-stamp);
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px; /* prevents iOS zoom on focus */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}

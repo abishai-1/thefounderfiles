@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"],
+    "noEmit": true
+  },
+  "include": ["worker.ts", "src/server/**/*.ts", "src/lib/**/*.ts"],
+  "exclude": ["node_modules", "src/lib/live.ts", "src/lib/http.ts"]
+}

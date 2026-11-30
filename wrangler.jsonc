@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thefounderfiles",
+  // Routes /api/* to the Durable Object backend, everything else to Next.js.
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "EVENT", "class_name": "EventDO" }]
+  },
+  // SQLite-backed Durable Objects are what the Workers Free plan supports.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EventDO"] }],
+  "observability": { "enabled": true }
+  // Secrets (set with `npx wrangler secret put NAME`): ADMIN_PASSWORD, SESSION_SECRET
+}

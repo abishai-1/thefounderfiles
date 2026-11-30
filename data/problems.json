@@ -1,0 +1,14 @@
+[
+  { "key": "ev", "title": "EV", "problem": "Delivery riders on e-scooters lose time waiting for their batteries to charge", "hint": "Swap the empty battery for a full one in 2 minutes", "example": "Battery Smart, Sun Mobility" },
+  { "key": "fuel", "title": "Sustainable fuel", "problem": "Farmers burn leftover crop stubble, which causes smog", "hint": "Buy the stubble and turn it into fuel pellets or biogas", "example": "Takachar" },
+  { "key": "edu", "title": "Education", "problem": "Students in small towns can't afford good coaching", "hint": "Low-cost video lessons on the phone, in local languages", "example": "Physics Wallah" },
+  { "key": "health", "title": "Health", "problem": "Villagers travel for hours to see a doctor about small problems", "hint": "A video call with a doctor from the nearest health centre", "example": "eSanjeevani" },
+  { "key": "agri", "title": "Agriculture", "problem": "Farmers sell to middlemen at low prices", "hint": "Connect farmers directly to shops and restaurants", "example": "Ninjacart, DeHaat" },
+  { "key": "fintech", "title": "Fintech", "problem": "Street vendors can't take digital payments or get small loans", "hint": "QR payments, with the payment history used to give small loans", "example": "BharatPe" },
+  { "key": "waste", "title": "Waste", "problem": "Homes throw away dry waste that could be sold", "hint": "Pick up scrap from homes and pay people for it", "example": "Kabadiwalla Connect" },
+  { "key": "water", "title": "Water", "problem": "People in apartments waste water because nobody pays for what they use", "hint": "A water meter for each flat, so each pays for their own use", "example": "WEGoT" },
+  { "key": "logistics", "title": "Logistics", "problem": "Small shops need to move goods but can't afford a whole truck", "hint": "Book a mini-truck by the trip from an app", "example": "Porter" },
+  { "key": "wellness", "title": "Mental wellness", "problem": "Students feel stressed but don't talk to anyone", "hint": "Anonymous chat with trained listeners and counsellors", "example": "YourDOST" },
+  { "key": "food", "title": "Food waste", "problem": "Restaurants throw away good leftover food every night", "hint": "Sell surplus food boxes at a discount before closing time", "example": "Too Good To Go" },
+  { "key": "rural", "title": "Rural shops", "problem": "Village shopkeepers travel to town to restock", "hint": "Order stock on a phone app, delivered the next day", "example": "ElasticRun, Jumbotail" }
+]
