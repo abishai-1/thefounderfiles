@@ -153,7 +153,7 @@ function PassFront({ person, role, startup, justRevealed }: { person: Person; ro
           <div className="min-w-0">
             <h1 className="truncate text-[22px] leading-tight font-semibold tracking-[-0.03em]">{person.name}</h1>
             <p className="truncate text-[13px] text-muted">
-              {person.year}
+              {person.department} · {person.year}
             </p>
           </div>
         </div>

@@ -48,14 +48,13 @@ export default function Home() {
             <span className="rounded-full bg-[var(--blue)] px-2.5 py-0.5 text-[11px] font-semibold text-white">{fmtDay(settings.eventDate).toUpperCase()}</span>
             One-day startup simulation
           </span>
-          <h1 className="mt-6 text-[clamp(2.9rem,8vw,6rem)] leading-[0.95] font-semibold tracking-[-0.05em]">
-            Run a startup
-            <br />
-            <span className="text-gradient">for one day.</span>
+          <h1 className="mt-6">
+            <span className="block text-[clamp(1rem,1.6vw,1.25rem)] font-semibold tracking-[-0.01em] text-muted">E-Cell REC presents</span>
+            <span className="mt-2 block text-[clamp(2.2rem,10vw,4.6rem)] leading-[0.95] font-semibold tracking-[-0.05em] whitespace-nowrap lg:text-[clamp(3rem,5.2vw,4.5rem)]">
+              The <span className="text-gradient">Founder Files</span>
+            </span>
           </h1>
-          <p className="mt-5 max-w-lg text-[clamp(1.02rem,1.5vw,1.2rem)] leading-relaxed text-muted">
-            Founders get a real problem, leads join their team, and by lunch every team pitches its own solution.
-          </p>
+          <p className="mt-5 text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-semibold tracking-[-0.03em] text-foreground/80">Run a startup for one day.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             {regOpen && !me.pid && (
               <LinkButton href="/register" size="lg">
