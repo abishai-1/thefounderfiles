@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 import { Button, Card, Field, Input, Loading, Notice, PageTitle, cx } from "@/components/ui";
 import { PHASE_LABELS } from "@/lib/constants";
 import { api, ApiError } from "@/lib/http";
 import { refreshMe, useMe, useNow, useSettings } from "@/lib/live";
 import { effectivePhase } from "@/lib/time";
+import { CheckinSheet } from "./Checkin";
+import { Content } from "./Content";
 import { Dashboard } from "./Dashboard";
 import { Draws } from "./Draws";
 import { People } from "./People";
@@ -13,11 +16,12 @@ import { ActionProvider } from "./shared";
 import { Teams } from "./Teams";
 
 const TABS = [
-  { key: "live", label: "Live controls" },
-  { key: "draws", label: "Draws" },
-  { key: "teams", label: "Teams & free agents" },
-  { key: "people", label: "People" },
-  { key: "present", label: "Presentations & export" },
+  { key: "live", label: "Live", icon: "live" },
+  { key: "people", label: "People", icon: "people" },
+  { key: "draws", label: "Draws", icon: "dice" },
+  { key: "teams", label: "Teams", icon: "teams" },
+  { key: "content", label: "Content", icon: "content" },
+  { key: "present", label: "Pitches & export", icon: "screen" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
@@ -30,8 +34,10 @@ export default function ControlRoom() {
     const h = window.location.hash.slice(1) as Tab;
     return TABS.some((t) => t.key === h) ? h : "live";
   });
+  // Scanning a student's pass opens /admin?checkin=<id>.
+  const [checkin, setCheckin] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("checkin")));
 
-  if (!me.loaded) return <Loading />;
+  if (!me.loaded) return <Loading kind="list" />;
   if (!me.admin) return <AdminLogin />;
 
   const choose = (t: Tab) => {
@@ -45,7 +51,7 @@ export default function ControlRoom() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <PageTitle kicker="Organisers only" title="Control room" />
           <div className="mb-5 flex items-center gap-2">
-            <span className="rounded-full bg-ink px-3 py-1 text-sm font-semibold text-paper">{PHASE_LABELS[effectivePhase(settings, now)]}</span>
+            <span className="rounded-full bg-[var(--blue)] px-3 py-1 text-sm font-semibold text-white">{PHASE_LABELS[effectivePhase(settings, now)]}</span>
             <button
               className="text-sm text-muted underline"
               onClick={async () => {
@@ -57,16 +63,17 @@ export default function ControlRoom() {
             </button>
           </div>
         </div>
-        <nav className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto border-b-2 border-ink px-4 sm:mx-0 sm:px-0">
+        <nav className="no-scrollbar glass -mx-1 flex gap-1 overflow-x-auto rounded-full p-1">
           {TABS.map((t) => (
             <button
               key={t.key}
               onClick={() => choose(t.key)}
               className={cx(
-                "shrink-0 rounded-t-lg border-2 border-b-0 px-4 py-2.5 text-sm font-semibold",
-                tab === t.key ? "-mb-0.5 border-ink bg-card" : "border-transparent text-ink-2 hover:bg-paper-2",
+                "flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition",
+                tab === t.key ? "bg-[var(--blue)] text-white shadow-[0_6px_16px_-8px_var(--blue)]" : "text-ink-2 hover:bg-fill-strong",
               )}
             >
+              <Icon name={t.icon} className="size-4" fill={tab === t.key ? 0.35 : 0.2} />
               {t.label}
             </button>
           ))}
@@ -75,7 +82,17 @@ export default function ControlRoom() {
         {tab === "draws" && <Draws />}
         {tab === "teams" && <Teams />}
         {tab === "people" && <People />}
+        {tab === "content" && <Content />}
         {tab === "present" && <PresentTab />}
+        {checkin && (
+          <CheckinSheet
+            personId={checkin}
+            onClose={() => {
+              setCheckin(null);
+              history.replaceState(null, "", window.location.pathname + window.location.hash);
+            }}
+          />
+        )}
       </div>
     </ActionProvider>
   );

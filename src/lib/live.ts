@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { BOX_KEYS, SLOT_KEYS } from "./constants";
 import { DEFAULT_SETTINGS } from "./time";
-import type { Application, Person, PersonPrivate, Settings, Startup } from "./types";
+import type { Application, Person, PersonPrivate, Problem, Settings, Startup } from "./types";
 import type { DrawSummary, LiveData, ServerMsg, UsageInfo } from "./wire";
 
 export type ConnStatus = "connecting" | "open" | "offline";
@@ -330,6 +330,11 @@ export function useDraw(id: string | null | undefined): DrawSummary | null {
   return id ? s.data?.draws[id] ?? null : null;
 }
 
+export function useProblems(): Problem[] {
+  const rec = useSnap().data?.problems;
+  return useMemo(() => Object.values(rec ?? {}).sort((a, b) => a.title.localeCompare(b.title)), [rec]);
+}
+
 export function useProblemTitles(): Map<string, string> {
   const s = useSnap();
   const rec = s.data?.problems;
@@ -357,12 +362,30 @@ export function useMyPerson() {
   return { me, person: me.pid ? byId.get(me.pid) ?? null : null, ready: me.loaded && ready };
 }
 
-/** Re-renders every `interval` ms with the current time. */
+/**
+ * Re-renders every `interval` ms with the current time. Returns 0 during
+ * server rendering and hydration (so the HTML always matches), then the real
+ * time from the first client render on.
+ */
 export function useNow(interval = 1000) {
+  const hydrated = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), interval);
-    return () => clearInterval(t);
+    // Tick on exact multiples of `interval` (e.g. on each whole second), so a
+    // countdown never skips or doubles a second because of timer drift.
+    let t: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const n = Date.now();
+      setNow(n);
+      t = setTimeout(tick, interval - (n % interval) + 5);
+    };
+    tick();
+    return () => clearTimeout(t);
   }, [interval]);
-  return now;
+  return hydrated ? now : 0;
 }
+const noopSubscribe = () => () => {};

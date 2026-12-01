@@ -20,7 +20,7 @@ export default function StartupsPage() {
         </Link>
       </PageTitle>
       {!settings.rolesLocked || startups.length === 0 ? (
-        <Empty>Startups appear here once the role randomiser runs.</Empty>
+        <Empty icon="rocket" title="Startups are on their way">They appear here once the role randomiser runs.</Empty>
       ) : (
         <div className="grid gap-6 pt-3 sm:grid-cols-2 xl:grid-cols-3">
           {startups.map((s, i) => (

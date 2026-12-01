@@ -79,10 +79,10 @@ export function PresentTab() {
         <Section title="Export">
           <p className="mb-3 text-sm text-ink-2">CSV files that open in Excel or Google Sheets.</p>
           <div className="flex flex-col gap-2">
-            <a href="/api/admin/export?type=people" className="rounded-lg border-2 border-ink px-4 py-3 text-center font-semibold hover:bg-paper-2">
+            <a href="/api/admin/export?type=people" className="rounded-lg border border-line px-4 py-3 text-center font-semibold hover:bg-paper-2">
               ⬇ People (all fields)
             </a>
-            <a href="/api/admin/export?type=teams" className="rounded-lg border-2 border-ink px-4 py-3 text-center font-semibold hover:bg-paper-2">
+            <a href="/api/admin/export?type=teams" className="rounded-lg border border-line px-4 py-3 text-center font-semibold hover:bg-paper-2">
               ⬇ Teams, boxes and PPT links
             </a>
           </div>
@@ -128,7 +128,7 @@ function BackupSection() {
       </Button>
       {error && <Notice tone="stamp" title={error} className="mt-2" />}
       {pending && (
-        <div className="mt-3 rounded-lg border-2 border-stamp bg-stamp-2 p-3 text-sm">
+        <div className="mt-3 rounded-lg border border-stamp/40 bg-stamp-2 p-3 text-sm">
           <p className="text-stamp">
             Replace <b>everything</b> on the site with <b>{pending.name}</b> ({pending.people} people)? Anything changed since that backup is lost.
           </p>

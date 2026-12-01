@@ -40,7 +40,7 @@ export function ActionProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={{ run, busy }}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[80] flex flex-col items-center gap-2 px-4">
         {toasts.map((t) => (
           <div key={t.id} className={cx("pointer-events-auto max-w-md rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-lg", t.tone === "ok" ? "bg-ok" : "bg-stamp")}>
             {t.text}
@@ -77,13 +77,13 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className={cx("max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border-2 border-ink bg-card p-5 sm:rounded-2xl", wide ? "sm:max-w-2xl" : "sm:max-w-md")}
+        className={cx("max-h-[92dvh] w-full overflow-y-auto glass-strong rounded-t-xl p-5 sm:rounded-xl", wide ? "sm:max-w-2xl" : "sm:max-w-md")}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold">{title}</h2>
@@ -213,7 +213,7 @@ export function MoveDialog({ person, onClose, preset }: { person: Person; onClos
 
 export function Section({ title, actions, children, className }: { title: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-xl border-2 border-ink bg-card p-4 sm:p-5", className)}>
+    <section className={cx("rounded-xl border border-line bg-card p-4 sm:p-5", className)}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-lg font-bold">{title}</h2>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

@@ -59,7 +59,7 @@ export function Dashboard() {
               onClick={() => act(`phase:${p}`, "setPhase", { phase: p }, `Phase: ${PHASE_LABELS[p]}`)}
               disabled={busy !== null}
               className={cx(
-                "flex min-h-16 flex-col items-start justify-center rounded-lg border-2 px-3 py-2 text-left transition",
+                "flex min-h-16 flex-col items-start justify-center rounded-lg border px-3 py-2 text-left transition",
                 settings.phase === p ? "border-ink bg-ink text-paper" : "border-line hover:border-ink",
                 eff === p && settings.phase !== p && "border-dashed border-stamp",
               )}

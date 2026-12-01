@@ -765,10 +765,114 @@ export function adminAction(c: Ctx, b: ActionBody): unknown {
       setPresentOrder(c, b.ids.map(String));
       break;
 
+    case "bulkPeople":
+      return bulkPeople(c, b.ids, String(b.op), b.role);
+    case "editStartup":
+      editStartup(c, String(b.startupId), b.patch ?? {});
+      break;
+    case "editProblem":
+      editProblem(c, String(b.key), b.patch ?? {});
+      break;
+    case "addProblem":
+      return { ok: true, key: addProblem(c, b.problem ?? {}) };
+    case "deleteProblem":
+      deleteProblem(c, String(b.key));
+      break;
+    case "wipeRegistrations":
+      if (b.confirm !== "DELETE") throw bad("Type DELETE to confirm.");
+      wipeRegistrations(c);
+      break;
+
     default:
       throw bad(`Unknown action ${b.action}`);
   }
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Admin: bulk edits and content
+
+/** One action on many people at once. All ids are checked before anything changes. */
+export function bulkPeople(c: Ctx, idsRaw: unknown, op: string, role?: unknown) {
+  const ids = Array.isArray(idsRaw) ? [...new Set(idsRaw.map(String))] : [];
+  if (!ids.length) throw bad("Pick at least one person.");
+  if (ids.some((id) => !c.s.people[id])) throw bad("Someone in that list no longer exists. Refresh and try again.");
+  if (op === "role" && role !== null && role !== "" && !(ROLE_KEYS as readonly string[]).includes(String(role))) throw bad("Unknown role.");
+  for (const id of ids) {
+    if (op === "delete") deletePerson(c, id);
+    else if (op === "present" || op === "absent") updatePerson(c, id, { present: op === "present" });
+    else if (op === "role") updatePerson(c, id, { assignedRole: role ? (String(role) as RoleKey) : null });
+    else throw bad("Unknown bulk action.");
+  }
+  return { ok: true, count: ids.length };
+}
+
+type ContentPatch = Partial<Pick<Problem, "title" | "problem" | "hint" | "example">>;
+
+function cleanContent(p: ContentPatch, requireAll: boolean): ContentPatch {
+  const out: ContentPatch = {};
+  const field = (k: keyof ContentPatch, min: number, max: number, label: string) => {
+    const v = p[k];
+    if (v === undefined) {
+      if (requireAll) throw bad(`${label} is required.`);
+      return;
+    }
+    const t = String(v).trim();
+    if (t.length < min || t.length > max) throw bad(`${label} must be ${min} to ${max} characters.`);
+    out[k] = t;
+  };
+  field("title", 2, 40, "Title");
+  field("problem", 5, 300, "Problem");
+  field("hint", 0, 300, "Hint");
+  field("example", 0, 60, "Example");
+  return out;
+}
+
+export function editStartup(c: Ctx, startupId: string, patch: ContentPatch & { teamName?: string; pptLink?: string }) {
+  const s = c.s.startups[startupId];
+  if (!s) throw bad("Startup not found.");
+  const out: Partial<Startup> = cleanContent(patch, false);
+  if (patch.teamName !== undefined) out.teamName = String(patch.teamName).trim().slice(0, 60);
+  if (patch.pptLink !== undefined) {
+    const l = String(patch.pptLink).trim();
+    if (l && !isHttpsUrl(l)) throw bad("PPT link must start with https://");
+    out.pptLink = l.slice(0, 500);
+  }
+  patchStartup(c, startupId, out);
+}
+
+/** Edits a problem, and the startup running it (if the draw already happened). */
+export function editProblem(c: Ctx, key: string, patch: ContentPatch) {
+  const p = c.s.problems[key];
+  if (!p) throw bad("Problem not found.");
+  const out = cleanContent(patch, false);
+  c.s.problems[key] = { ...p, ...out };
+  c.ch.touch("problems", key);
+  for (const s of Object.values(c.s.startups)) if (s.problemKey === key) patchStartup(c, s.id, out);
+}
+
+export function addProblem(c: Ctx, patch: ContentPatch) {
+  const out = cleanContent(patch, true) as Required<ContentPatch>;
+  const base = out.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "problem";
+  let key = base;
+  for (let i = 2; c.s.problems[key]; i++) key = `${base}-${i}`;
+  c.s.problems[key] = { key, ...out };
+  c.ch.touch("problems", key);
+  return key;
+}
+
+export function deleteProblem(c: Ctx, key: string) {
+  if (!c.s.problems[key]) throw bad("Problem not found.");
+  if (Object.values(c.s.startups).some((s) => s.problemKey === key && !s.dissolved)) throw bad("A startup is running this problem. Dissolve it first.");
+  delDoc(c, "problems", key);
+}
+
+/** Deletes every registration, application, startup and draw. Keeps problems and timings. */
+export function wipeRegistrations(c: Ctx) {
+  for (const col of ["people", "priv", "emails", "startups", "apps", "draws"] as const) {
+    for (const id of Object.keys(c.s[col])) delDoc(c, col, id);
+  }
+  patchSettings(c, { phase: "registration", rolesLocked: false, rolesDrawId: null, teamsLocked: false, teamsDrawId: null, presentIndex: 0 });
 }
 
 /** Admin "add walk-in". */

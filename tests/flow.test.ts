@@ -276,3 +276,60 @@ describe("Saturday, 150 people", () => {
     checkInvariants();
   });
 });
+
+describe("Control room: bulk edits, content and wipe", () => {
+  beforeAll(() => {
+    s = emptyState();
+    run(T("09:00", "2026-11-30"), (c) => core.seedProblems(c, problems));
+    run(T("10:00", "2026-12-01"), (c) => core.devTool(c, "fake", 40));
+  });
+
+  it("bulk check-in, role change and delete, all or nothing", () => {
+    const t = T("10:00");
+    const ids = Object.keys(s.people).slice(0, 5);
+    run(t, (c) => core.adminAction(c, { action: "bulkPeople", ids, op: "present" }));
+    expect(ids.every((id) => s.people[id].present)).toBe(true);
+    run(t, (c) => core.adminAction(c, { action: "bulkPeople", ids, op: "role", role: "tech" }));
+    expect(ids.every((id) => s.people[id].assignedRole === "tech")).toBe(true);
+    rejects(t, (c) => core.adminAction(c, { action: "bulkPeople", ids: [...ids, "nobody"], op: "delete" }));
+    rejects(t, (c) => core.adminAction(c, { action: "bulkPeople", ids, op: "explode" }));
+    run(t, (c) => core.adminAction(c, { action: "bulkPeople", ids, op: "delete" }));
+    expect(ids.some((id) => s.people[id] || s.priv[id])).toBe(false);
+    expect(Object.keys(s.people)).toHaveLength(35);
+    checkInvariants();
+  });
+
+  it("edits, adds and deletes problems; edits flow into running startups", () => {
+    const t = T("10:05");
+    const key = Object.keys(s.problems)[0];
+    run(t, (c) => core.adminAction(c, { action: "editProblem", key, patch: { hint: "A brand new hint" } }));
+    expect(s.problems[key].hint).toBe("A brand new hint");
+    rejects(t, (c) => core.adminAction(c, { action: "editProblem", key, patch: { title: "x" } }));
+    const added = run(t, (c) => core.adminAction(c, { action: "addProblem", problem: { title: "Campus Food", problem: "Canteen queues are too long", hint: "", example: "" } })) as { key: string };
+    expect(s.problems[added.key].title).toBe("Campus Food");
+    run(t, (c) => core.adminAction(c, { action: "deleteProblem", key: added.key }));
+    expect(s.problems[added.key]).toBeUndefined();
+
+    const draw = run(t, (c) => core.previewRoleDraw(c, "bulk"));
+    run(t, (c) => core.confirmRoleDraw(c, draw.id));
+    const st = Object.values(s.startups)[0];
+    run(t, (c) => core.adminAction(c, { action: "editProblem", key: st.problemKey, patch: { problem: "Updated problem text" } }));
+    expect(s.startups[st.id].problem).toBe("Updated problem text");
+    rejects(t, (c) => core.adminAction(c, { action: "deleteProblem", key: st.problemKey }));
+    run(t, (c) => core.adminAction(c, { action: "editStartup", startupId: st.id, patch: { teamName: "Rocket", pptLink: "https://x.y/deck" } }));
+    expect(s.startups[st.id].teamName).toBe("Rocket");
+    rejects(t, (c) => core.adminAction(c, { action: "editStartup", startupId: st.id, patch: { pptLink: "http://insecure" } }));
+    checkInvariants();
+  });
+
+  it("wipes every registration only with DELETE typed", () => {
+    const t = T("10:10");
+    rejects(t, (c) => core.adminAction(c, { action: "wipeRegistrations", confirm: "nope" }));
+    run(t, (c) => core.adminAction(c, { action: "wipeRegistrations", confirm: "DELETE" }));
+    expect(Object.keys(s.people)).toHaveLength(0);
+    expect(Object.keys(s.startups)).toHaveLength(0);
+    expect(Object.keys(s.problems).length).toBeGreaterThan(0);
+    expect(s.settings.rolesLocked).toBe(false);
+    expect(s.settings.phase).toBe("registration");
+  });
+});

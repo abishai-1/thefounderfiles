@@ -111,7 +111,7 @@ export function AutosaveField({
       }
     },
     className: cx(
-      "w-full rounded-lg border-2 bg-card px-3 text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none",
+      "w-full rounded-lg border bg-card px-3 text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none",
       status === "error" ? "border-stamp" : "border-line",
       multiline ? "min-h-36 py-2 leading-relaxed" : "min-h-12",
       className,

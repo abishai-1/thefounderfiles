@@ -28,7 +28,7 @@ export function Teams() {
     return run(`place:${p.id}`, () => adminAction("move", { personId: p.id, startupId, position: slot, role }), `${p.name} → ${startups.find((s) => s.id === startupId)?.title} (${SLOT_LABELS[slot]})`);
   };
 
-  if (!settings.rolesLocked) return <Empty>Teams appear after the role draw.</Empty>;
+  if (!settings.rolesLocked) return <Empty icon="teams" title="No teams yet">Teams appear after the role draw.</Empty>;
 
   return (
     <div className="space-y-5">
@@ -160,7 +160,7 @@ function TeamCard({ s, byId, onMove, onFill }: { s: Startup; byId: Map<string, P
   };
 
   return (
-    <article className={cx("rounded-xl border-2 bg-card p-4", s.dissolved ? "border-dashed border-line opacity-60" : "border-ink")}>
+    <article className={cx("rounded-xl border bg-card p-4", s.dissolved ? "border-dashed border-line opacity-60" : "border-ink")}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="font-display text-lg font-bold leading-tight">{s.title}</h3>
@@ -261,8 +261,8 @@ function FillDialog({
     );
   const onShortlist = new Set(startup.shortlist[slot]);
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl border-2 border-ink bg-card p-5 sm:max-w-md sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
+      <div className="max-h-[85dvh] w-full overflow-y-auto glass-strong rounded-t-xl p-5 sm:max-w-md sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-display text-xl font-bold">
           Fill {startup.title} · {POSITION_LABELS[slot]}
         </h2>

@@ -28,7 +28,7 @@ export default function FounderDesk() {
   if (!ready) return <Loading />;
   if (!me.pid) return <LinkButton href="/login">Log in</LinkButton>;
   if (!startup || !person || (startup.founderId !== person.id && !startup.coFounderIds.includes(person.id))) {
-    return <Empty>The Founder desk is for founders and co-founders.</Empty>;
+    return <Empty icon="founder" title="Founders only">The Founder desk is for founders and co-founders.</Empty>;
   }
 
   const open = shortlistIsOpen(settings, now);
@@ -93,7 +93,7 @@ export default function FounderDesk() {
                       const on = chosen.includes(a.personId);
                       const n = totals.get(a.personId) ?? 0;
                       return (
-                        <li key={a.id} className={cx("flex items-start gap-3 rounded-lg border-2 p-3", on ? "border-ok bg-ok-2/50" : "border-line")}>
+                        <li key={a.id} className={cx("flex items-start gap-3 rounded-lg border p-3", on ? "border-ok bg-ok-2/50" : "border-line")}>
                           <div className="min-w-0 flex-1">
                             <div className="font-semibold">{p?.name ?? "…"}</div>
                             <div className="text-xs text-muted">

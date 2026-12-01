@@ -1,71 +1,245 @@
 @import "tailwindcss";
 
-@theme {
-  --color-paper: #f5efe3;
-  --color-paper-2: #ece4d3;
-  --color-card: #fffdf8;
-  --color-ink: #1c1a16;
-  --color-ink-2: #45413a;
-  --color-muted: #776f60;
-  --color-line: #d9cfbb;
-  --color-stamp: #c8401a;
-  --color-stamp-2: #fbe3d9;
-  --color-ok: #2c7a4b;
-  --color-ok-2: #dcefe2;
-  --color-warn: #a8670b;
-  --color-warn-2: #fbefd6;
-  --color-night: #13120f;
-  --color-night-2: #1f1d19;
-  --color-night-3: #2c2a24;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jbmono), ui-monospace, monospace;
+/* ── Liquid glass theme ───────────────────────────────────────
+   Light by default; <html class="dark"> switches. Older token names
+   (paper, ink, stamp…) map onto these so every page follows. */
+:root {
+  --background: #f2f2f7;
+  --foreground: #1c1c1e;
+  --foreground-2: #3a3a3c;
+  --muted: #6e6e73;
+  --subtle: #8e8e93;
+  --card: #ffffff;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 0, 0, 0.14);
+  --fill: rgba(0, 0, 0, 0.045);
+  --fill-strong: rgba(0, 0, 0, 0.08);
+  --pill: #ffffff;
+  --stage: #0c0c10;
+  --spot: rgba(255, 255, 255, 0.9);
+  --ambient: 0.09;
+  --ring: #0a3d9c;
+
+  /* One palette: neutrals + a single blue accent. Every other hue name points at the blue
+     family, so older classes (warn, ok, sun, grape…) all follow. Red stays only for errors. */
+  --blue: #0a3d9c; /* deep blue for light mode: about 9:1 contrast on white */
+  --blue-2: #2563d6;
+  --indigo: var(--blue);
+  --violet: var(--blue-2);
+  --rose: var(--blue);
+  --orange: var(--blue);
+  --amber: var(--blue-2);
+  --yellow: var(--blue-2);
+  --teal: var(--blue-2);
+  --red: #ff3b30;
+  --green: var(--blue);
+
+  --glass-a: rgba(255, 255, 255, 0.7);
+  --glass-b: rgba(255, 255, 255, 0.48);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --glass-edge: rgba(0, 0, 0, 0.06);
+  --glass-shadow: rgba(20, 24, 50, 0.16);
+  --glass-strong-a: rgba(255, 255, 255, 0.86);
+  --glass-strong-b: rgba(255, 255, 255, 0.68);
+  --glass-solid-a: rgba(255, 255, 255, 0.95);
+  --glass-solid-b: rgba(250, 250, 253, 0.88);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #06060a;
+  --foreground: #f5f5f7;
+  --foreground-2: #d1d1d6;
+  --muted: #a1a1a6;
+  --subtle: #8e8e93;
+  --card: #1c1c1e;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --fill: rgba(255, 255, 255, 0.07);
+  --fill-strong: rgba(255, 255, 255, 0.13);
+  --pill: rgba(255, 255, 255, 0.16);
+  --stage: #121217;
+  --spot: rgba(255, 255, 255, 0.08);
+  --ambient: 0.16;
+  --ring: #2a6fdb;
+
+  /* One palette: neutrals + a single blue accent. Every other hue name points at the blue
+     family, so older classes (warn, ok, sun, grape…) all follow. Red stays only for errors. */
+  --blue: #2a6fdb; /* deeper than system blue, still readable on the dark background */
+  --blue-2: #5b93ea;
+  --indigo: var(--blue);
+  --violet: var(--blue-2);
+  --rose: var(--blue);
+  --orange: var(--blue);
+  --amber: var(--blue-2);
+  --yellow: var(--blue-2);
+  --teal: var(--blue-2);
+  --red: #ff453a;
+  --green: var(--blue);
+
+  --glass-a: rgba(255, 255, 255, 0.1);
+  --glass-b: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-hi: rgba(255, 255, 255, 0.16);
+  --glass-edge: rgba(255, 255, 255, 0.03);
+  --glass-shadow: rgba(0, 0, 0, 0.6);
+  --glass-strong-a: rgba(44, 44, 52, 0.84);
+  --glass-strong-b: rgba(28, 28, 34, 0.74);
+  --glass-solid-a: rgba(40, 40, 46, 0.94);
+  --glass-solid-b: rgba(26, 26, 31, 0.88);
+}
+
+/* Projector screens: always dark. `text-paper` there means light text. */
+.night {
+  color-scheme: dark;
+  --background: #06060a;
+  --foreground: #f5f5f7;
+  --foreground-2: #d1d1d6;
+  --muted: #a1a1a6;
+  --subtle: #8e8e93;
+  --line: rgba(255, 255, 255, 0.1);
+  --fill: rgba(255, 255, 255, 0.07);
+  --card: #1c1c1e;
+  --glass-a: rgba(255, 255, 255, 0.09);
+  --glass-b: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-hi: rgba(255, 255, 255, 0.14);
+  --glass-edge: rgba(255, 255, 255, 0.03);
+  --glass-shadow: rgba(0, 0, 0, 0.6);
+  --paper-fixed: #f5f5f7;
+  --ambient: 0.16;
+  background: #06060a;
+  color: #f5f5f7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-subtle: var(--subtle);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-pill: var(--pill);
+  --color-stage: var(--stage);
+  --color-ios-blue: var(--blue);
+  --color-ios-violet: var(--violet);
+  --color-ios-rose: var(--rose);
+  --color-ios-amber: var(--amber);
+  --color-ios-teal: var(--teal);
+
+  /* Older names, now theme-aware. */
+  --color-paper: var(--paper-fixed, var(--background));
+  --color-paper-2: var(--fill);
+  --color-card: var(--card);
+  --color-ink: var(--foreground);
+  --color-ink-2: var(--foreground-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-stamp: var(--blue);
+  --color-stamp-2: color-mix(in srgb, var(--blue) 13%, transparent);
+  --color-danger: var(--red);
+  --color-sun: var(--yellow);
+  --color-sun-2: color-mix(in srgb, var(--yellow) 18%, transparent);
+  --color-sky: var(--blue);
+  --color-sky-2: color-mix(in srgb, var(--blue) 13%, transparent);
+  --color-grape: var(--violet);
+  --color-grape-2: color-mix(in srgb, var(--violet) 14%, transparent);
+  --color-rose: var(--rose);
+  --color-mint: var(--green);
+  --color-ok: var(--green);
+  --color-ok-2: color-mix(in srgb, var(--green) 14%, transparent);
+  --color-warn: var(--orange);
+  --color-warn-2: color-mix(in srgb, var(--orange) 15%, transparent);
+  --color-night: #06060a;
+  --color-night-2: #16161b;
+  --color-night-3: #26262c;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-stamp: pop-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-pop: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-rise: rise 0.8s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-float: float 8s ease-in-out infinite;
+
+  @keyframes pop-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.88);
+      filter: blur(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+  }
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans);
+  letter-spacing: -0.011em;
+  overflow-x: clip;
 }
 
-/* Subtle paper grain on the main site. */
-.paper {
-  background-color: var(--color-paper);
-  background-image: radial-gradient(rgba(28, 26, 22, 0.035) 1px, transparent 1px);
-  background-size: 6px 6px;
-}
-
-.night {
-  background: var(--color-night);
-  color: #f5efe3;
-}
-
-.label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* A rubber-stamp look for badges like FILLED / OPEN. */
-.stamp {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  border: 2px solid currentColor;
-  border-radius: 4px;
-  padding: 0.05rem 0.4rem;
-  font-weight: 700;
+::selection {
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-stamp);
-  outline-offset: 2px;
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 12px;
 }
 
 input,
@@ -74,9 +248,326 @@ textarea {
   font-size: 16px; /* prevents iOS zoom on focus */
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+/* ── Liquid glass ─────────────────────────────────────── */
+@utility glass {
+  background: linear-gradient(180deg, var(--glass-a), var(--glass-b));
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 0 var(--glass-hi) inset,
+    0 0 0 0.5px var(--glass-edge),
+    0 12px 32px -14px var(--glass-shadow),
+    0 2px 6px rgba(15, 20, 40, 0.04);
+  /* Phones: many live blurs cause scroll jank; cards fall back to an almost
+     solid fill. data-glass-keep (the floating bars) keeps the real blur. */
+  @media (hover: none) and (pointer: coarse) {
+    &:not([data-glass-keep]) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: linear-gradient(180deg, var(--glass-solid-a), var(--glass-solid-b));
+    }
+    &[data-glass-keep] {
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
+      backdrop-filter: blur(16px) saturate(170%);
+    }
+  }
 }
-.no-scrollbar {
+
+@utility glass-strong {
+  background: linear-gradient(180deg, var(--glass-strong-a), var(--glass-strong-b));
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 0 var(--glass-hi) inset,
+    0 0 0 0.5px var(--glass-edge),
+    0 24px 60px -20px var(--glass-shadow);
+  @media (hover: none) and (pointer: coarse) {
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+}
+
+@utility glass-dark {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.15) inset,
+    0 20px 50px -20px rgba(0, 0, 0, 0.6);
+  @media (hover: none) and (pointer: coarse) {
+    &:not([data-glass-keep]) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: linear-gradient(180deg, rgba(58, 58, 66, 0.84), rgba(34, 34, 40, 0.8));
+    }
+  }
+}
+
+@utility shadow-soft {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 12px 32px -14px var(--glass-shadow);
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(100deg, var(--blue), var(--blue-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent);
+}
+
+@utility no-scrollbar {
   scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Status chips: FILLED / OPEN / APPLIED */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+
+/* Aurora colour fields (components/Aurora.tsx) */
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(50px, -40px, 0) scale(1.1);
+  }
+  66% {
+    transform: translate3d(-40px, 40px, 0) scale(0.95);
+  }
+}
+.aurora-blob {
+  animation: aurora-drift var(--d, 26s) ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Scroll reveal (components/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  filter: blur(6px);
+  transition:
+    opacity 0.8s var(--ease-ios, ease),
+    transform 0.8s var(--ease-ios, ease),
+    filter 0.8s var(--ease-ios, ease);
+  transition-delay: var(--rd, 0s);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.lift {
+  transition: transform 0.5s var(--ease-ios, ease);
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 50s linear infinite;
+}
+
+/* Countdown digits (components/RollDigit.tsx) */
+.roll-in {
+  animation: roll-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.roll-out {
+  animation: roll-out 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes roll-in {
+  from {
+    transform: translateY(85%);
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@keyframes roll-out {
+  to {
+    transform: translateY(-85%);
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.tick {
+  animation: pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .aurora-blob {
+    animation: none;
+    will-change: auto;
+  }
+  .reveal {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Loading skeletons (components/ui.tsx Loading) */
+.skeleton {
+  background: linear-gradient(90deg, var(--fill) 0%, var(--fill-strong) 45%, var(--fill) 90%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Page enter (app/(site)/template.tsx) */
+.page-enter {
+  /* "backwards", not "both": a lingering transform would trap position:fixed dialogs inside the page */
+  animation: page-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+    filter: blur(3px);
+  }
+}
+
+/* Event pass sheen (components/Pass.tsx) */
+.pass-shine {
+  opacity: var(--shine, 0);
+  transition: opacity 0.4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.28), transparent 45%);
+  mix-blend-mode: soft-light;
+}
+.dark .pass-shine {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.14), transparent 45%);
+  mix-blend-mode: screen;
+}
+
+
+/* Scene illustrations (components/Illustrations.tsx): one blue palette + neutrals */
+.il {
+  --il-m: var(--blue);
+  --il-m2: var(--blue-2);
+  --il-s: color-mix(in srgb, var(--blue) 24%, var(--card));
+  --il-s2: color-mix(in srgb, var(--blue) 9%, var(--card));
+  --il-p: var(--card);
+  --il-g: color-mix(in srgb, var(--foreground) 11%, var(--card));
+  --il-g2: color-mix(in srgb, var(--foreground) 22%, var(--card));
+  --il-n: color-mix(in srgb, var(--blue) 45%, #0b1020);
+  --il-k: #f1c6a4;
+  --il-h: #1b2340;
+  display: block;
+  overflow: visible;
+}
+.dark .il,
+.night .il {
+  --il-p: color-mix(in srgb, var(--foreground) 92%, var(--blue));
+  --il-s2: color-mix(in srgb, var(--blue) 14%, var(--card));
+  --il-g: color-mix(in srgb, var(--foreground) 55%, var(--card));
+  --il-g2: color-mix(in srgb, var(--foreground) 30%, var(--card));
+  --il-n: color-mix(in srgb, var(--blue) 35%, #05070d);
+  --il-k: #d9a585;
+  --il-h: #0d1222;
+}
+.il .m { fill: var(--il-m); }
+.il .m2 { fill: var(--il-m2); }
+.il .s { fill: var(--il-s); }
+.il .s2 { fill: var(--il-s2); }
+.il .p { fill: var(--il-p); }
+.il .g { fill: var(--il-g); }
+.il .g2 { fill: var(--il-g2); }
+.il .n { fill: var(--il-n); }
+.il .k { fill: var(--il-k); }
+.il .h { fill: var(--il-h); }
+.il .ol,
+.il .ol2,
+.il .dash,
+.il .stick,
+.il .arm {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.il .ol { stroke: var(--il-m); stroke-width: 3; }
+.il .ol2 { stroke: var(--il-g2); stroke-width: 3; }
+.il .dash { stroke: var(--il-s); stroke-width: 3; stroke-dasharray: 2 8; }
+.il .stick { stroke: var(--il-h); stroke-width: 2.5; }
+.il .arm { stroke-width: 8.5; }
+.il .arm-m { stroke: var(--il-m); }
+.il .arm-m2 { stroke: var(--il-m2); }
+.il .arm-g2 { stroke: var(--il-g2); }
+.il .il-text { fill: #fff; font: 700 14px var(--font-sans); }
+
+/* Quiet variant for background scenes: every colour is a pale tint of blue. */
+.il.il-bg {
+  --il-m: color-mix(in srgb, var(--blue) 34%, var(--background));
+  --il-m2: color-mix(in srgb, var(--blue) 24%, var(--background));
+  --il-s: color-mix(in srgb, var(--blue) 13%, var(--background));
+  --il-s2: color-mix(in srgb, var(--blue) 7%, var(--background));
+  --il-p: color-mix(in srgb, var(--card) 85%, var(--background));
+  --il-g: color-mix(in srgb, var(--blue) 10%, var(--background));
+  --il-g2: color-mix(in srgb, var(--blue) 18%, var(--background));
+  --il-n: color-mix(in srgb, var(--blue) 30%, var(--background));
+  --il-k: color-mix(in srgb, var(--blue) 14%, var(--background));
+  --il-h: color-mix(in srgb, var(--blue) 40%, var(--background));
+}
+.dark .il.il-bg,
+.night .il.il-bg {
+  --il-p: color-mix(in srgb, var(--blue) 16%, var(--background));
+  --il-s: color-mix(in srgb, var(--blue) 20%, var(--background));
+  --il-s2: color-mix(in srgb, var(--blue) 10%, var(--background));
+  --il-k: color-mix(in srgb, var(--blue) 26%, var(--background));
+}
+.hero-backdrop {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 82%, transparent);
 }

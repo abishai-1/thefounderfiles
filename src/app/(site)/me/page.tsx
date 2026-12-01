@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
-import { StartupCard } from "@/components/StartupCard";
-import { Badge, Button, Card, Label, LinkButton, Loading, Notice, PageTitle, cx } from "@/components/ui";
+import { Icon } from "@/components/Icon";
+import { Pass } from "@/components/Pass";
+import { StartupCard, StartupIcon } from "@/components/StartupCard";
+import { Badge, Button, Label, LinkButton, Loading, Notice, PageTitle, cx } from "@/components/ui";
 import { isLead, MAX_APPLICATIONS, ROLE_LABELS, SLOT_LABELS, type SlotKey } from "@/lib/constants";
 import { api, ApiError } from "@/lib/http";
 import { useApplications, useMyPerson, useNow, usePeople, useSettings, useStartups } from "@/lib/live";
+import { accentVars, startupLook } from "@/lib/look";
 import { applicationsAreOpen, effectivePhase, fmtTime } from "@/lib/time";
 import type { Person, Startup } from "@/lib/types";
 
@@ -15,7 +18,7 @@ export default function MyCard() {
   const { byId } = usePeople();
   const now = useNow(5000);
 
-  if (!ready) return <Loading />;
+  if (!ready) return <Loading kind="card" />;
   if (!me.pid || !person) {
     return (
       <div className="mx-auto max-w-md">
@@ -32,7 +35,7 @@ export default function MyCard() {
 
   return (
     <div className="space-y-6">
-      <IdCard person={person} rolesOut={settings.rolesLocked} />
+      <Pass person={person} rolesOut={settings.rolesLocked} startup={myStartup} />
 
       {!settings.rolesLocked && (
         <Notice title="Roles come out on Friday evening">
@@ -78,35 +81,6 @@ export default function MyCard() {
         <LeadApplications person={person} startups={startups} byId={byId} now={now} />
       )}
     </div>
-  );
-}
-
-function IdCard({ person, rolesOut }: { person: Person; rolesOut: boolean }) {
-  return (
-    <Card className="relative overflow-hidden">
-      <Label>Founder file · {person.department} · {person.year}</Label>
-      <h1 className="mt-1 font-display text-3xl font-bold leading-tight">{person.name}</h1>
-      <p className="mt-1 text-sm text-ink-2">{person.skills}</p>
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Label>{rolesOut ? "Your role" : "Your choices"}</Label>
-          {rolesOut && person.assignedRole ? (
-            <div className="stamp mt-1 inline-block -rotate-2 text-2xl text-stamp sm:text-3xl">{ROLE_LABELS[person.assignedRole]}</div>
-          ) : (
-            <ol className="mt-1 flex flex-wrap gap-1.5 text-sm">
-              {person.choices.map((c, i) => (
-                <li key={c}>
-                  <Badge tone={i === 0 ? "ink" : "muted"}>
-                    {i + 1}. {ROLE_LABELS[c]}
-                  </Badge>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-        {person.present && <Badge tone="ok">Checked in</Badge>}
-      </div>
-    </Card>
   );
 }
 
@@ -162,25 +136,35 @@ function LeadApplications({ person, startups, byId, now }: { person: Person; sta
           const mine = active.find((a) => a.startupId === s.id);
           const full = active.length >= MAX_APPLICATIONS;
           const founders = [s.founderId, ...s.coFounderIds].map((id) => (id ? byId.get(id)?.name : null)).filter(Boolean);
+          const a = startupLook(s.problemKey);
           return (
-            <article key={s.id} className={cx("flex flex-col gap-3 rounded-xl border-2 bg-card p-4", mine ? "border-stamp shadow-[4px_4px_0_0_var(--color-stamp)]" : "border-ink")}>
-              <div className="flex items-start justify-between gap-2">
-                <div>
+            <article
+              key={s.id}
+              style={accentVars(a)}
+              className={cx(
+                "glass lift relative flex flex-col gap-3 overflow-hidden rounded-[24px] p-5",
+                mine && "outline-2 outline-offset-2 outline-[var(--a)]",
+              )}
+            >
+              <div className="flex items-start gap-3">
+                <StartupIcon problemKey={s.problemKey} />
+                <div className="min-w-0 flex-1">
                   <Label>File {String(i + 1).padStart(2, "0")}</Label>
-                  <h3 className="font-display text-lg font-bold leading-tight">{s.title}</h3>
+                  <h3 className="text-[18px] leading-tight font-semibold tracking-[-0.02em]">{s.title}</h3>
                 </div>
-                {mine && <span className="stamp -rotate-3 text-xs text-stamp">Applied</span>}
+                {mine && <span className="stamp animate-stamp text-[var(--a-ink)]">✓ Applied</span>}
               </div>
-              <p className="text-sm">{s.problem}</p>
-              <p className="text-sm text-ink-2">
-                <span className="font-semibold">Hint:</span> {s.hint}
+              <p className="text-[15px] leading-snug font-medium">{s.problem}</p>
+              <p className="rounded-[16px] bg-[var(--a-soft)] px-3.5 py-2.5 text-[14px] leading-relaxed">
+                <span className="font-semibold text-[var(--a-ink)]">Hint · </span>
+                {s.hint}
               </p>
-              <p className="text-xs text-muted">Founders: {founders.join(", ") || "—"}</p>
-              <div className="flex gap-3 text-xs">
-                <span className={cx(s.slots[role] && "line-through")}>
-                  <b>{s.appCounts[role]}</b> applied for {SLOT_LABELS[role]}
+              <p className="text-xs text-muted"><Icon name="founder" className="mr-1 inline size-3.5 align-[-2px] text-[var(--blue)]" />{founders.join(", ") || "—"}</p>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className={cx("rounded-full bg-paper-2 px-2 py-0.5", s.slots[role] && "line-through")}>
+                  <b>{s.appCounts[role]}</b> applied for {SLOT_LABELS[role].replace(" Lead", "")}
                 </span>
-                <span>
+                <span className="rounded-full bg-paper-2 px-2 py-0.5">
                   <b>{s.appCounts.flex}</b> for flex
                 </span>
               </div>

@@ -61,7 +61,7 @@ export default function RegisterPage() {
     }
   }
 
-  if (!ready) return <Loading />;
+  if (!ready) return <Loading kind="card" />;
 
   if (done) {
     return (
@@ -161,7 +161,7 @@ export default function RegisterPage() {
           <Field label="LinkedIn or portfolio (optional)" error={errors.link} hint="Must start with https://" htmlFor="link">
             <Input id="link" type="url" inputMode="url" placeholder="https://" value={f.link} onChange={(e) => set("link", e.target.value)} aria-invalid={!!errors.link} />
           </Field>
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border-2 border-line p-3 has-[:checked]:border-ink">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-[:checked]:border-ink">
             <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--color-ink)]" checked={f.consent} onChange={(e) => set("consent", e.target.checked)} />
             <span className="text-sm">I agree that my name, role and skills line are shown on the event website.</span>
           </label>

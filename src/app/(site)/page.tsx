@@ -1,133 +1,250 @@
 "use client";
-import { LinkButton, Label } from "@/components/ui";
-import { PHASE_BLURBS, PHASE_LABELS } from "@/lib/constants";
-import { useMe, useNow, useSettings } from "@/lib/live";
+import { Reveal } from "@/components/Reveal";
+import { SpotlightCard } from "@/components/Spotlight";
+import { IconTile } from "@/components/Icon";
+import { HeroBackdrop } from "@/components/Illustrations";
+import { LiveRegistrations } from "@/components/LiveRegistrations";
+import { RollDigit } from "@/components/RollDigit";
+import { Arrow, LinkButton, cx } from "@/components/ui";
+import { PHASE_BLURBS, PHASE_LABELS, ROLE_KEYS, ROLE_LABELS } from "@/lib/constants";
+import { useMe, useNow, useProblems, useSettings } from "@/lib/live";
+import { ROLE_LOOK, startupLook } from "@/lib/look";
 import { effectivePhase, fmtDateTime, fmtTime, ms, registrationIsOpen } from "@/lib/time";
 
-function Countdown({ target, now }: { target: number; now: number }) {
-  const left = Math.max(0, target - now);
-  const parts = [
-    { v: Math.floor(left / 86400000), l: "days" },
-    { v: Math.floor((left / 3600000) % 24), l: "hours" },
-    { v: Math.floor((left / 60000) % 60), l: "min" },
-    { v: Math.floor((left / 1000) % 60), l: "sec" },
-  ];
-  return (
-    <div className="grid grid-cols-4 gap-2 sm:gap-3" role="timer" aria-live="off">
-      {parts.map((p) => (
-        <div key={p.l} className="rounded-xl border-2 border-ink bg-ink px-1 py-3 text-center text-paper sm:py-5">
-          <div className="font-display text-4xl font-bold tabular-nums sm:text-6xl">{String(p.v).padStart(2, "0")}</div>
-          <div className="label mt-1 text-paper/60">{p.l}</div>
-        </div>
-      ))}
-    </div>
-  );
+function fmtDay(ymd: string, long = false) {
+  const d = new Date(`${ymd}T12:00:00+05:30`);
+  if (isNaN(d.getTime())) return ymd;
+  return new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short" }).format(d);
 }
 
 export default function Home() {
   const { settings, ready } = useSettings();
   const me = useMe();
+  const problems = useProblems();
   const now = useNow(1000);
   const target = ms(settings.countdownTarget);
   const before = now < target;
+  const left = Math.max(0, target - now);
   const phase = effectivePhase(settings, now);
   const regOpen = registrationIsOpen(settings, now);
 
+  const units = [
+    { v: Math.floor(left / 86400000), l: "Days" },
+    { v: Math.floor((left / 3600000) % 24), l: "Hrs" },
+    { v: Math.floor((left / 60000) % 60), l: "Min" },
+    { v: Math.floor((left / 1000) % 60), l: "Sec" },
+  ];
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-start">
-      <section>
-        <Label className="text-stamp">Case file · Startup simulation</Label>
-        <h1 className="mt-2 font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl">
-          The Founder <span className="text-stamp">Files</span>
-        </h1>
-        <p className="mt-4 max-w-xl text-lg text-ink-2">
-          One Saturday. 12 startups. Founders get a real problem, leads join their team, and by lunch every team pitches a
-          solution of its own.
-        </p>
-        <dl className="mt-6 grid max-w-xl grid-cols-1 gap-3 text-sm min-[420px]:grid-cols-2">
-          <div className="rounded-lg border-2 border-ink bg-card p-3">
-            <dt className="label text-muted">When</dt>
-            <dd className="font-semibold">{fmtDay(settings.eventDate)} · 9:30 to 14:30 IST</dd>
-          </div>
-          <div className="rounded-lg border-2 border-ink bg-card p-3">
-            <dt className="label text-muted">Where</dt>
-            <dd className="font-semibold">REC Seminar Hall, Saraswati Block</dd>
-          </div>
-        </dl>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {regOpen && !me.pid && (
-            <LinkButton href="/register" size="lg">
-              Register
-            </LinkButton>
-          )}
-          {me.pid ? (
-            <LinkButton href="/me" size="lg" variant={regOpen ? "secondary" : "primary"}>
-              Open my card
-            </LinkButton>
-          ) : (
-            <LinkButton href="/login" size="lg" variant={regOpen ? "secondary" : "primary"}>
-              Log in
-            </LinkButton>
-          )}
-          {settings.rolesLocked && (
-            <LinkButton href="/startups" size="lg" variant="ghost">
-              See the startups →
-            </LinkButton>
-          )}
+    <div className="space-y-6">
+      {/* ───────── Hero + ticket ───────── */}
+      <section className="relative isolate grid items-center gap-8 pt-4 lg:grid-cols-[1.2fr_1fr] lg:gap-12 lg:pt-10">
+        {/* Background illustration: full-bleed, pale, behind the text and ticket */}
+        <div className="hero-backdrop pointer-events-none absolute -bottom-24 left-1/2 -z-10 h-[640px] w-screen -translate-x-1/2 lg:-top-24 lg:h-auto" aria-hidden>
+          <HeroBackdrop className="size-full" />
         </div>
-        {ready && settings.phase === "registration" && (
-          <p className="mt-3 text-sm text-muted">
-            {regOpen ? `Registration closes ${fmtDateTime(settings.registrationClosesAt)} IST.` : "Registration is closed."}
+        <div className="animate-rise">
+          <span className="glass inline-flex items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-[13px] font-medium text-foreground/75">
+            <span className="rounded-full bg-[var(--blue)] px-2.5 py-0.5 text-[11px] font-semibold text-white">{fmtDay(settings.eventDate).toUpperCase()}</span>
+            One-day startup simulation
+          </span>
+          <h1 className="mt-6 text-[clamp(2.9rem,8vw,6rem)] leading-[0.95] font-semibold tracking-[-0.05em]">
+            Run a startup
+            <br />
+            <span className="text-gradient">for one day.</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-[clamp(1.02rem,1.5vw,1.2rem)] leading-relaxed text-muted">
+            Founders get a real problem, leads join their team, and by lunch every team pitches its own solution.
           </p>
-        )}
-      </section>
+          <div className="mt-7 flex flex-wrap gap-3">
+            {regOpen && !me.pid && (
+              <LinkButton href="/register" size="lg">
+                Register <Arrow className="size-4" />
+              </LinkButton>
+            )}
+            {me.pid ? (
+              <LinkButton href="/me" size="lg" variant={regOpen ? "secondary" : "primary"}>
+                Open my card <Arrow className="size-4" />
+              </LinkButton>
+            ) : (
+              <LinkButton href="/login" size="lg" variant={regOpen ? "secondary" : "primary"}>
+                Log in
+              </LinkButton>
+            )}
+          </div>
+          {ready && settings.phase === "registration" && (
+            <p className="mt-3 pl-1 text-[13px] text-muted">{regOpen ? `Registration closes ${fmtDateTime(settings.registrationClosesAt)} IST` : "Registration is closed"}</p>
+          )}
+        </div>
 
-      <section className="space-y-4">
-        {/* Uses the default target until live settings arrive, so it never blanks out. */}
-        {before ? (
-          <>
-            <Label>Doors open in</Label>
-            <Countdown target={target} now={now} />
-            <PhaseCard phase={phase} />
-          </>
-        ) : (
-          <PhaseCard phase={phase} big />
-        )}
-        <div className="rounded-xl border-2 border-ink bg-card p-4">
-          <Label>How it works</Label>
-          <ol className="mt-2 space-y-2 text-sm">
-            {[
-              ["Register", "Rank 3 roles you'd like and add a one-line skills note."],
-              ["Get your role", "The randomiser picks founders and co-founders on Friday. Everyone else becomes a lead."],
-              ["Form teams", `On the day, leads apply to up to 3 startups (until ${fmtTime(settings.applicationsCloseAt)}). Founders shortlist, and the draw picks one person per slot.`],
-              ["Build and pitch", "Fill in 5 boxes as a team, build a 6-slide PPT, then pitch for 3 minutes."],
-            ].map(([t, d], i) => (
-              <li key={t} className="flex gap-3">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink font-mono text-xs font-bold text-paper">{i + 1}</span>
-                <span>
-                  <span className="font-semibold">{t}.</span> <span className="text-ink-2">{d}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+        {/* Event ticket */}
+        <div className="glass-strong relative animate-rise overflow-hidden rounded-[30px] [animation-delay:0.15s]">
+          <div className="p-6">
+            <div className="flex items-center justify-between">
+              <span className="label text-subtle">Admit one · The Founder Files</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--green)] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                <span className="size-1.5 animate-pulse rounded-full bg-white" /> {PHASE_LABELS[phase]}
+              </span>
+            </div>
+            <div className="mt-5 text-[13px] font-medium text-muted">{before ? "Doors open in" : "Happening now"}</div>
+            {before ? (
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                {units.map((u) => (
+                  <div key={u.l} className="rounded-[18px] bg-fill py-3 text-center">
+                    <div className="flex justify-center text-[clamp(1.8rem,5vw,2.6rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums" aria-label={`${u.v} ${u.l}`}>
+                      {now ? String(u.v).padStart(2, "0").split("").map((d, i) => <RollDigit key={i} value={d} />) : "--"}
+                    </div>
+                    <div className="mt-1 text-[10px] font-semibold tracking-[0.08em] text-subtle uppercase">{u.l}</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-2 text-[22px] leading-snug font-semibold tracking-[-0.02em]">{PHASE_BLURBS[phase]}</p>
+            )}
+          </div>
+          {/* perforation */}
+          <div className="relative flex items-center">
+            <span className="absolute -left-3 size-6 rounded-full bg-background" />
+            <span className="mx-5 flex-1 border-t-2 border-dashed border-line" />
+            <span className="absolute -right-3 size-6 rounded-full bg-background" />
+          </div>
+          <dl className="grid grid-cols-2 gap-4 p-6 text-[14px]">
+            <div>
+              <dt className="label text-subtle">Date</dt>
+              <dd className="mt-1 font-semibold">{fmtDay(settings.eventDate, true)}</dd>
+            </div>
+            <div>
+              <dt className="label text-subtle">Time</dt>
+              <dd className="mt-1 font-semibold">9:30 to 14:30 IST</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="label text-subtle">Venue</dt>
+              <dd className="mt-1 font-semibold">REC Seminar Hall, Saraswati Block</dd>
+            </div>
+          </dl>
         </div>
       </section>
-    </div>
-  );
-}
 
-function fmtDay(ymd: string) {
-  const d = new Date(`${ymd}T12:00:00+05:30`);
-  if (isNaN(d.getTime())) return ymd;
-  return new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(d);
-}
+      {/* ───────── Live registrations ───────── */}
+      <Reveal>
+        <LiveRegistrations
+          now={now}
+          cta={
+            regOpen && !me.pid ? (
+              <LinkButton href="/register" size="lg">
+                Join them <Arrow className="size-4" />
+              </LinkButton>
+            ) : undefined
+          }
+        />
+      </Reveal>
 
-function PhaseCard({ phase, big }: { phase: keyof typeof PHASE_LABELS; big?: boolean }) {
-  return (
-    <div className="rounded-xl border-2 border-ink bg-stamp p-4 text-white shadow-[4px_4px_0_0_var(--color-ink)]">
-      <div className="label text-white/80">Right now</div>
-      <div className={big ? "mt-1 font-display text-4xl font-bold" : "mt-1 font-display text-2xl font-bold"}>{PHASE_LABELS[phase]}</div>
-      <p className="mt-1 text-white/90">{PHASE_BLURBS[phase]}</p>
+      {/* ───────── Bento ───────── */}
+      <section className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* How it works */}
+        <Reveal className="sm:col-span-2 lg:row-span-2">
+          <SpotlightCard className="h-full p-6">
+            <div className="label text-[var(--blue)]">How it works</div>
+            <h2 className="mt-2 text-[26px] leading-tight font-semibold tracking-[-0.03em]">Four steps, one Saturday.</h2>
+            <ol className="mt-5 space-y-3">
+              {[
+                ["Register", "Rank 3 roles you'd like and add a one-line skills note."],
+                ["Get your role", "The randomiser picks founders and co-founders on Friday. Everyone else becomes a lead."],
+                ["Form teams", `Leads apply to up to 3 startups until ${fmtTime(settings.applicationsCloseAt)}. Founders shortlist, and the draw picks one person per slot.`],
+                ["Build and pitch", "Fill in 5 boxes together, build a 6-slide deck, then pitch for 3 minutes."],
+              ].map(([t, d], i) => (
+                <li key={t} className="flex gap-3.5 rounded-[18px] bg-fill p-3.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--blue)] text-[13px] font-semibold text-white">{i + 1}</span>
+                  <span>
+                    <span className="block font-semibold">{t}</span>
+                    <span className="mt-0.5 block text-[14px] leading-relaxed text-muted">{d}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </SpotlightCard>
+        </Reveal>
+
+        {/* Stats */}
+        <Reveal delay={0.05}>
+          <SpotlightCard className="h-full p-6">
+            <div className="text-[56px] leading-none font-semibold tracking-[-0.05em] text-[var(--orange)]">12</div>
+            <div className="mt-2 font-semibold">startups</div>
+            <p className="mt-1 text-[14px] text-muted">Each one gets a real, everyday problem.</p>
+          </SpotlightCard>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <SpotlightCard className="h-full p-6">
+            <div className="text-[56px] leading-none font-semibold tracking-[-0.05em] text-[var(--violet)]">~8</div>
+            <div className="mt-2 font-semibold">people per team</div>
+            <p className="mt-1 text-[14px] text-muted">Small enough that everyone speaks.</p>
+          </SpotlightCard>
+        </Reveal>
+
+        {/* Roles */}
+        <Reveal delay={0.1} className="sm:col-span-2">
+          <SpotlightCard className="h-full p-6">
+            <div className="label text-[var(--blue)]">Roles</div>
+            <h2 className="mt-2 text-[22px] font-semibold tracking-[-0.03em]">Every startup has the same shape.</h2>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {ROLE_KEYS.map((r) => (
+                <span key={r} className="inline-flex items-center gap-2 rounded-full bg-fill py-1 pr-3.5 pl-1 text-[14px] font-medium">
+                  <IconTile name={ROLE_LOOK[r].icon} round className="size-7" iconClassName="size-4" />
+                  {ROLE_LABELS[r]}
+                </span>
+              ))}
+              <span className="inline-flex items-center gap-2 rounded-full bg-fill py-1 pr-3.5 pl-1 text-[14px] font-medium">
+                <IconTile name="flex" round className="size-7" iconClassName="size-4" />
+                Flex slot
+              </span>
+            </div>
+            <p className="mt-4 text-[13px] text-muted">Roles are final once the randomiser runs: no trading or swapping.</p>
+          </SpotlightCard>
+        </Reveal>
+
+        {/* The 12 problems */}
+        <Reveal className="sm:col-span-2">
+          <SpotlightCard className="h-full p-6">
+            <div className="label text-[var(--blue)]">The problems</div>
+            <h2 className="mt-2 text-[22px] font-semibold tracking-[-0.03em]">Real problems, with a hint to start from.</h2>
+            <div className="mt-4 grid grid-cols-2 gap-2 min-[480px]:grid-cols-3">
+              {problems.map((p) => {
+                const a = startupLook(p.key);
+                return (
+                  <div key={p.key} className="flex items-center gap-2 rounded-[14px] bg-fill p-2 text-[13px] font-medium" title={p.problem}>
+                    <IconTile name={a.icon} className="size-7 !rounded-[9px]" iconClassName="size-4" />
+                    <span className="truncate">{p.title}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </SpotlightCard>
+        </Reveal>
+
+        {/* The day */}
+        <Reveal delay={0.05} className="sm:col-span-2">
+          <SpotlightCard className="h-full p-6">
+            <div className="label text-[var(--blue)]">Saturday</div>
+            <h2 className="mt-2 text-[22px] font-semibold tracking-[-0.03em]">The day at a glance.</h2>
+            <ol className="mt-4">
+              {[
+                ["9:30", "Check in, see your role"],
+                ["10:15", "Talk to founders, apply"],
+                [fmtTime(settings.applicationsCloseAt), "Applications close, shortlisting"],
+                [fmtTime(settings.shortlistLockAt), "Team draw, live on the big screen"],
+                ["11:30", "Team discussion, 5 boxes"],
+                ["12:30", "Lunch"],
+                [fmtTime(settings.pptDeadline), "Presentations, 3 min each"],
+              ].map(([t, d], i) => (
+                <li key={d} className={cx("flex items-center gap-4 py-2 text-[14px]", i > 0 && "border-t border-line")}>
+                  <span className="w-12 shrink-0 font-semibold tabular-nums">{t}</span>
+                  <span className="text-foreground/80">{d}</span>
+                </li>
+              ))}
+            </ol>
+          </SpotlightCard>
+        </Reveal>
+      </section>
     </div>
   );
 }

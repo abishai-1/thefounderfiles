@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 import { Badge, Button, Field, Input, Label, Notice, cx } from "@/components/ui";
 import { ROLE_KEYS, ROLE_LABELS, SLOT_KEYS, SLOT_LABELS } from "@/lib/constants";
 import { adminAction } from "@/lib/http";
@@ -24,7 +25,7 @@ function SeedInput({ seed, setSeed }: { seed: string; setSeed: (s: string) => vo
       <div className="flex gap-2">
         <Input value={seed} onChange={(e) => setSeed(e.target.value)} className="font-mono" />
         <Button variant="secondary" onClick={() => setSeed(randomSeed())} aria-label="Random seed">
-          🎲
+          <Icon name="dice" />
         </Button>
       </div>
     </Field>
@@ -42,7 +43,7 @@ function DangerReset({ action, label }: { action: string; label: string }) {
       </button>
     );
   return (
-    <div className="rounded-lg border-2 border-stamp bg-stamp-2 p-3">
+    <div className="rounded-lg border border-stamp/40 bg-stamp-2 p-3">
       <p className="text-sm text-stamp">
         This undoes the draw for everyone. Type <b>RESET</b> to confirm.
       </p>
@@ -137,7 +138,7 @@ function RoleDraw() {
             )}
           </div>
           {preview && (
-            <div className="space-y-4 rounded-xl border-2 border-dashed border-ink p-4">
+            <div className="space-y-4 rounded-xl border border-dashed border-line p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Label>Preview · not saved yet</Label>
                 <Badge tone="ink">seed {preview.result.seed}</Badge>
@@ -234,7 +235,7 @@ function TeamDraw() {
             )}
           </div>
           {preview && (
-            <div className="space-y-4 rounded-xl border-2 border-dashed border-ink p-4">
+            <div className="space-y-4 rounded-xl border border-dashed border-line p-4">
               <div className="flex flex-wrap gap-2">
                 <Label>Preview · not saved yet</Label>
                 <Badge tone="ink">seed {preview.result.seed}</Badge>

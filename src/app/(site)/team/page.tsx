@@ -16,9 +16,9 @@ export default function TeamBoxes() {
   if (!ready) return <Loading />;
   if (!me.pid) return <LinkButton href="/login">Log in</LinkButton>;
   const s = person?.startupId ? startups.find((x) => x.id === person.startupId) : undefined;
-  if (!s) return <Empty>You&apos;re not in a team yet. Your team boxes appear here once you&apos;re placed.</Empty>;
+  if (!s) return <Empty icon="people" title="No team yet">Your team boxes appear here once you&apos;re placed.</Empty>;
   if (!["teams", "discussion", "presentations"].includes(settings.phase)) {
-    return <Empty>Team boxes open once teams are formed.</Empty>;
+    return <Empty icon="content" title="Not open yet">Team boxes open once teams are formed.</Empty>;
   }
 
   const members = [
