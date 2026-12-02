@@ -148,10 +148,3 @@ Every deadline is just a setting. Move any of them with **+5 / +10 min**, **Clos
 | **A problem or hint has a typo** | **Content →** the pencil on that problem. It updates on every screen straight away |
 | **The team draw needs redoing** | **Draws → Reset team draw…** and type `RESET`. Founders and shortlists are kept |
 | **Something went badly wrong** | **Pitches & export → Restore from a backup file…** puts everything back to that backup |
-
-### Keep it safe
-
-- **Download a backup** before each draw, and at the end of the day.
-- **Don't redeploy or push code** during the event. Phones reconnect by themselves, but there's no reason to risk it.
-- Keep **Numbers → Free-tier use today** in view. A normal event day uses about 20% of the free allowance.
-- Print the CSV exports after the team draw, in case the Wi-Fi fails.
